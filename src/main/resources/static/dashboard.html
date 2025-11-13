@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BookHive Admin Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f2f2; margin: 0; }
+    h1 { background: #343a40; color: white; padding: 20px; text-align: center; }
+    .container { width: 90%; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    th { background: #007bff; color: white; }
+    button { background: #007bff; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <h1>🧑‍💻 Admin Dashboard - BookHive</h1>
+
+  <!-- 📚 Book Management Section -->
+  <div class="container">
+    <h2>📚 Manage Books</h2>
+    <button onclick="loadBooks()">Refresh</button>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>ISBN</th><th>Total</th><th>Available</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="bookTable"></tbody>
+    </table>
+
+    <h3>Add New Book</h3>
+    <input id="title" placeholder="Title">
+    <input id="author" placeholder="Author">
+    <input id="category" placeholder="Category">
+    <input id="isbn" placeholder="ISBN">
+    <input id="total" type="number" placeholder="Total Copies">
+    <input id="available" type="number" placeholder="Available Copies">
+    <button onclick="addBook()">Add Book</button>
+  </div>
+
+  <!-- 👥 User Management Section -->
+  <div class="container">
+    <h2>👥 Registered Users</h2>
+    <button onclick="loadUsers()">Refresh</button>
+    <table>
+      <!-- 🔹 Removed the Role column -->
+      <thead><tr><th>ID</th><th>Name</th><th>Username</th></tr></thead>
+      <tbody id="userTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const ADMIN_API = "http://localhost:8015/admin";
+
+    // ---------- BOOK FUNCTIONS ----------
+    async function loadBooks() {
+      const res = await fetch(`${ADMIN_API}/books`);
+      const books = await res.json();
+      const tbody = document.getElementById("bookTable");
+      tbody.innerHTML = "";
+      books.forEach(b => {
+        tbody.innerHTML += `<tr>
+          <td>${b.id}</td>
+          <td>${b.title}</td>
+          <td>${b.author}</td>
+          <td>${b.category}</td>
+          <td>${b.isbn}</td>
+          <td>${b.totalCopies}</td>
+          <td>${b.availableCopies}</td>
+          <td><button onclick="deleteBook(${b.id})">🗑 Delete</button></td>
+        </tr>`;
+      });
+    }
+
+    async function addBook() {
+      const book = {
+        title: title.value,
+        author: author.value,
+        category: category.value,
+        isbn: isbn.value,
+        totalCopies: parseInt(total.value),
+        availableCopies: parseInt(available.value)
+      };
+      await fetch(`${ADMIN_API}/books`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(book)
+      });
+      alert("✅ Book added!");
+      loadBooks();
+    }
+
+    async function deleteBook(id) {
+      await fetch(`${ADMIN_API}/books/${id}`, { method: "DELETE" });
+      alert("🗑 Deleted!");
+      loadBooks();
+    }
+
+    // ---------- USER FUNCTIONS ----------
+    async function loadUsers() {
+      const res = await fetch(`${ADMIN_API}/users`);
+      const users = await res.json();
+      const tbody = document.getElementById("userTable");
+      tbody.innerHTML = "";
+      users.forEach(u => {
+        // 🔹 Removed role cell
+        tbody.innerHTML += `<tr>
+          <td>${u.id}</td>
+          <td>${u.fullName}</td>
+          <td>${u.username}</td>
+        </tr>`;
+      });
+    }
+
+    // Initial load
+    loadBooks();
+    loadUsers();
+  </script>
+</body>
+</html>

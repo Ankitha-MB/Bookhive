@@ -1,0 +1,88 @@
+<!-- save-as: <category>.html  (change DATA_QUERY accordingly) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BookHive — CATEGORY</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f4f6fb;color:#222}
+    header{background:#1f2937;color:#fff;padding:18px;text-align:center}
+    .wrap{max-width:1100px;margin:22px auto;padding:0 16px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+    .card{background:#fff;border-radius:10px;padding:10px;box-shadow:0 6px 18px rgba(32,33,36,0.08);cursor:pointer}
+    .card img{width:100%;height:260px;object-fit:cover;border-radius:6px}
+    .title{font-size:14px;margin:10px 0 6px;font-weight:700}
+    .author{font-size:12px;color:#555}
+    .readBtn{display:inline-block;margin-top:8px;padding:6px 8px;background:#0b74de;color:#fff;border-radius:6px;text-decoration:none;font-size:13px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .search{padding:8px;border-radius:8px;border:1px solid #ddd;width:260px}
+  </style>
+</head>
+<body>
+<header><h2 id="pageTitle">CATEGORY Books</h2></header>
+<div class="wrap">
+  <div class="topbar">
+    <div><strong>Category:</strong> <span id="catName">CATEGORY</span></div>
+    <div>
+      <input id="q" class="search" placeholder="Search in category (optional)">
+      <button id="searchBtn">Search</button>
+    </div>
+  </div>
+
+  <div id="grid" class="grid"></div>
+</div>
+
+<script>
+  // CHANGE this per file (e.g., 'comics', 'horror', 'novel', 'mystery', 'fantasy', 'thriller')
+  const DATA_QUERY = "CATEGORY_QUERY";
+
+  document.getElementById('pageTitle').innerText = DATA_QUERY.charAt(0).toUpperCase() + DATA_QUERY.slice(1) + " Books";
+  document.getElementById('catName').innerText = DATA_QUERY;
+
+  async function load(q) {
+    const query = q ? (DATA_QUERY + " " + q) : DATA_QUERY;
+    const res = await fetch(`/api/external/search?query=${encodeURIComponent(query)}&maxResults=24`);
+    const data = await res.json();
+    render(data.items || []);
+  }
+
+  function render(items) {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    if (!items.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;padding:40px;text-align:center;color:#666">No books found.</div>';
+      return;
+    }
+    items.forEach(it => {
+      const info = it.volumeInfo || {};
+      const id = it.id;
+      const img = (info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail)) || 'https://via.placeholder.com/160x240?text=No+Cover';
+      const title = info.title || 'Untitled';
+      const author = (info.authors && info.authors.join(', ')) || 'Unknown';
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${img}" alt="${title}">
+        <div class="title">${escapeHtml(title)}</div>
+        <div class="author">${escapeHtml(author)}</div>
+        <a class="readBtn" href="/read.html?id=${encodeURIComponent(id)}" target="_self">Read</a>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // basic escapefunc
+  function escapeHtml(s){ return (s||'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  document.getElementById('searchBtn').addEventListener('click', () => {
+    const keyword = document.getElementById('q').value.trim();
+    load(keyword);
+  });
+
+  // initial load
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BookHive - Home</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', Arial, sans-serif;
+      background: linear-gradient(to bottom right, #f5f7fa, #c3cfe2);
+      color: #222;
+      min-height: 100vh;
+      transition: background 0.35s ease, color 0.35s ease;
+      padding-bottom: 120px;
+    }
+
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 28px;
+      background: linear-gradient(90deg, #007bff, #00a2ff);
+      color: #fff; z-index: 1000;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    .nav-left a { color: white; text-decoration: none; margin-right: 14px; font-weight: 600; padding: 8px 10px; border-radius: 6px; }
+    .nav-left a:hover { background: rgba(255,255,255,0.08); }
+
+    .nav-right { display: flex; gap: 12px; align-items: center; }
+    .logout-btn {
+      background: #ff4757; border: none; color: white;
+      padding: 8px 14px; border-radius: 20px; cursor: pointer; font-weight: 700;
+    }
+
+    .toggle-container {
+      width: 54px; height: 28px;
+      background: #fff; border-radius: 50px; position: relative;
+      padding: 0 6px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .toggle-circle {
+      position: absolute; top: 3px; left: 3px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #007bff; transition: all 0.3s ease;
+    }
+    body.dark-mode .toggle-container { background: #2a2a3b; }
+    body.dark-mode .toggle-circle { left: 29px; background: #ffc107; }
+
+    .content { margin-top: 100px; text-align: center; padding: 36px 18px; }
+    h1 { font-size: 2.4rem; color: #007bff; }
+    p.lead { color: #555; margin-top: 8px; }
+
+    .cards {
+      display: flex; gap: 22px; justify-content: center; flex-wrap: wrap;
+      padding: 30px; max-width: 1100px; margin: 0 auto;
+    }
+    .card {
+      width: 250px; background: rgba(255,255,255,0.95); border-radius: 14px;
+      padding: 20px; text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+      cursor: pointer; transition: 0.25s ease;
+    }
+    .card:hover { transform: translateY(-8px); }
+    .card h3 { color: #007bff; }
+    .card p { color: #555; font-size: 0.95rem; }
+
+    footer { text-align: center; padding: 18px 0; margin-top: 24px; color: #555; }
+
+    .voice-assistant {
+      position: fixed; bottom: 22px; right: 22px;
+      width: 62px; height: 62px; border-radius: 50%;
+      background: #007bff; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; cursor: pointer; z-index: 2000;
+      box-shadow: 0 8px 24px rgba(0,123,255,0.25);
+    }
+    .voice-assistant.active { background: #28a745; }
+
+    .assistant-status {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 96px;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      z-index: 2000;
+      display: none;
+    }
+    .assistant-status.show { display: block; }
+
+    body.dark-mode {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="home.html">🏠 Home</a>
+      <a href="books.html">📚 All Genres</a>
+      <a href="favourite.html">❤️ Favourites</a>
+      <a href="BooksType.html">🎭 Select Genre</a>
+      <a href="dashboard.html">🧑‍💻 Admin</a>
+      <a href="about.html">🧑‍about us</a>
+      <a href="contact.html">🧑‍contact us</a>
+    </div>
+
+    <div class="nav-right">
+      <div class="toggle-container" id="themeToggle">
+        <span>🌙</span><span>☀️</span>
+        <div class="toggle-circle"></div>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <h1>Welcome to <span style="color:#0056b3">BookHive</span> 📚</h1>
+    <p class="lead">Explore books, manage your favourites, and discover a world of stories.</p>
+
+    <section class="cards">
+      <div class="card" onclick="navigateTo('books.html')">
+        <h3>All Books</h3>
+        <p>Browse all genres and discover your next read.</p>
+      </div>
+
+      <div class="card" onclick="navigateTo('favourite.html')">
+        <h3>Favourites</h3>
+        <p>Your saved and loved books.</p>
+      </div>
+
+      <div class="card" onclick="navigateTo('BooksType.html')">
+        <h3>Genre Explorer</h3>
+        <p>Comics, Drama, Horror — find your genre.</p>
+      </div>
+
+      <div class="card" onclick="navigateTo('dashboard.html')">
+        <h3>Admin Dashboard</h3>
+        <p>Admins manage books and reports.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2025 BookHive Library | Built with ❤️ by Ankitha MB</footer>
+
+  <div id="assistantStatus" class="assistant-status">🎧 Idle</div>
+  <div id="voiceBtn" class="voice-assistant">🎙️</div>
+
+  <script>
+    function navigateTo(p){ location.href = p; }
+    function logout(){ if(confirm("Logout?")) location.href = "login.html"; }
+
+    document.getElementById("themeToggle").onclick = () => {
+      document.body.classList.toggle("dark-mode");
+    };
+
+    /* ---------------------------
+       VOICE ASSISTANT (FEMALE)
+    --------------------------- */
+    const vBtn = document.getElementById("voiceBtn");
+    const status = document.getElementById("assistantStatus");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if(!SR){ vBtn.style.display="none"; }
+    else {
+      const rec = new SR();
+      rec.lang = "en-IN";
+      let listening = false;
+
+      const synth = window.speechSynthesis;
+      let femaleVoice = null;
+
+      function loadVoices() {
+        let voices = synth.getVoices();
+        femaleVoice =
+          voices.find(v =>
+            v.name.includes("Google UK English Female") ||
+            v.name.includes("Microsoft Zira") ||
+            v.gender === "female"
+          ) || voices[0];
+      }
+
+      loadVoices();
+      speechSynthesis.onvoiceschanged = loadVoices;
+
+      function speak(text){
+        let msg = new SpeechSynthesisUtterance(text);
+        msg.voice = femaleVoice;
+        msg.pitch = 1.1;
+        msg.rate = 1;
+        synth.speak(msg);
+      }
+
+      rec.onresult = e => {
+        let cmd = e.results[0][0].transcript.toLowerCase();
+
+        if(cmd.includes("home")){ speak("Opening home"); navigateTo("home.html"); }
+        else if(cmd.includes("books")){ speak("Opening all books"); navigateTo("books.html"); }
+        else if(cmd.includes("favourite")){ speak("Opening favourites"); navigateTo("favourite.html"); }
+        else if(cmd.includes("genre")){ speak("Opening genre explorer"); navigateTo("BooksType.html"); }
+        else if(cmd.includes("admin") || cmd.includes("dashboard")){ speak("Opening admin panel"); navigateTo("dashboard.html"); }
+        else if(cmd.includes("logout")){ speak("Logging out"); logout(); }
+        else speak("Sorry, I did not understand.");
+      };
+
+      rec.onend = () => { if(listening) rec.start(); };
+
+      /* ----------- BUTTON CLICK HANDLER ----------- */
+      vBtn.onclick = () => {
+        if(!listening){
+          rec.start();
+          listening = true;
+          vBtn.classList.add("active");
+          status.innerText = "🎙 Listening...";
+          status.classList.add("show");
+
+          speak("Welcome to Book Hive. how can i help you.");
+        } else {
+          rec.stop();
+          listening = false;
+          vBtn.classList.remove("active");
+          status.innerText = "🎧 Idle";
+          speak("Stopped listening.");
+        }
+      };
+    }
+  </script>
+
+</body>
+</html>

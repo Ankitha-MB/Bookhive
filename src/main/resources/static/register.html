@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Register | BookHive</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .register-container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    .message {
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="register-container">
+    <h2>Create Account</h2>
+    <input type="text" id="fullName" placeholder="Full Name" required />
+    <input type="text" id="username" placeholder="Username" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button onclick="registerUser()">Register</button>
+    <p class="message" id="message"></p>
+  </div>
+
+  <script>
+  async function registerUser() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const fullName = document.getElementById("fullName").value.trim();
+    const message = document.getElementById("message");
+
+    if (!username || !password || !fullName) {
+      message.style.color = "red";
+      message.textContent = "All fields are required!";
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:8080/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, fullName })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        message.style.color = "green";
+        message.textContent = "Registration successful! Redirecting to login...";
+
+        // ✅ Redirect to login page after 2 seconds
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 2000);
+      } else {
+        message.style.color = "red";
+        message.textContent = data.error || "Registration failed!";
+      }
+    } catch (error) {
+      message.style.color = "red";
+      message.textContent = "Error connecting to server!";
+      console.error("Registration error:", error);
+    }
+  }
+</script>
+  
+
+</body>
+</html>

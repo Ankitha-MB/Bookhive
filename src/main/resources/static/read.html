@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Read Book</title>
+  <script src="https://www.google.com/books/jsapi.js"></script>
+  <style>
+    body{margin:0;font-family:Arial;background:#111;color:#fff}
+    header{background:#0b74de;padding:12px;text-align:center}
+    #viewer{width:100%;height:calc(100vh - 56px);background:#222}
+    .fallback{padding:20px;text-align:center}
+    .btn{display:inline-block;padding:10px 14px;background:#0b74de;color:#fff;border-radius:6px;text-decoration:none}
+  </style>
+</head>
+<body>
+<header><h3 id="title">Reader</h3></header>
+<div id="viewer"></div>
+<div id="fallback" class="fallback" style="display:none">
+  <p id="msg"></p>
+  <a id="openLink" class="btn" target="_blank">Open Preview</a>
+</div>
+
+<script>
+  google.books.load();
+
+  function getParam(name) {
+    return new URLSearchParams(window.location.search).get(name);
+  }
+
+  async function fetchVolume(id) {
+    const res = await fetch(`/api/external/volume/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error('Failed to fetch volume');
+    return res.json();
+  }
+
+  async function init() {
+    const id = getParam('id');
+    if(!id) {
+      document.getElementById('msg').innerText = 'Missing book id.';
+      document.getElementById('fallback').style.display = 'block';
+      return;
+    }
+
+    try {
+      const vol = await fetchVolume(id);
+      const info = vol.volumeInfo || {};
+      document.getElementById('title').innerText = info.title || 'Reader';
+
+      // if accessInfo allows embeddable viewer, try Google Embedded Viewer
+      const embeddable = vol.accessInfo && (vol.accessInfo.embeddable || vol.accessInfo.pdf && vol.accessInfo.pdf.isAvailable);
+      const previewLink = info.previewLink || info.infoLink || vol.selfLink || '#';
+
+      if (embeddable) {
+        // load viewer
+        const viewer = new google.books.DefaultViewer(document.getElementById('viewer'));
+        viewer.load(id, function(){ /* loaded */ }, function(error){ 
+          // on error, fallback
+          showFallback(previewLink, 'Embedding not available. Open preview page.');
+        });
+      } else {
+        showFallback(previewLink, 'This book cannot be embedded — open preview instead.');
+      }
+    } catch (e) {
+      console.error(e);
+      showFallback('#', 'Failed to load book data.');
+    }
+  }
+
+  function showFallback(link, message) {
+    document.getElementById('viewer').style.display = 'none';
+    document.getElementById('msg').innerText = message;
+    document.getElementById('openLink').href = link;
+    document.getElementById('fallback').style.display = 'block';
+  }
+
+  google.books.setOnLoadCallback(init);
+</script>
+</body>
+</html>

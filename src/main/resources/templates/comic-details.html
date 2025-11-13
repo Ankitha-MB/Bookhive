@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Comic Details</title>
+    <style>
+        body { font-family: Arial; background: #fafafa; padding: 30px; text-align: center; }
+        .container { width: 60%; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 0 10px #aaa; }
+        img { width: 250px; border-radius: 10px; margin-bottom: 20px; }
+        h1 { margin-bottom: 10px; }
+        p { line-height: 1.6; }
+        a { background: #007bff; color: white; padding: 10px 15px; border-radius: 5px; text-decoration: none; }
+        a:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img id="cover">
+    <h1 id="title"></h1>
+    <h3 id="author"></h3>
+    <p id="description"></p>
+    <br>
+    <a id="preview" target="_blank">Read Preview</a>
+</div>
+
+<script>
+let bookId = window.location.pathname.split("/").pop();
+
+fetch("/api/comics/" + bookId)
+    .then(res => res.json())
+    .then(b => {
+        let info = b.volumeInfo;
+        document.getElementById("title").innerText = info.title;
+        document.getElementById("author").innerText = info.authors ? info.authors.join(", ") : "Unknown Author";
+        document.getElementById("description").innerHTML = info.description || "No description available.";
+        document.getElementById("cover").src = info.imageLinks ? info.imageLinks.thumbnail : "https://via.placeholder.com/250";
+        document.getElementById("preview").href = info.previewLink;
+    });
+</script>
+
+</body>
+</html>

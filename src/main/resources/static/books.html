@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BookHive Library</title>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f2f2f2;
+      margin: 0;
+    }
+
+    h1 {
+      text-align: center;
+      background: #007bff;
+      color: white;
+      padding: 15px;
+      margin: 0;
+    }
+
+    .container {
+      width: 90%;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 12px rgba(0,0,0,0.1);
+    }
+
+    .nav-buttons {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .book-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      margin-top: 20px;
+    }
+
+    .book-card {
+      width: 230px;
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0px 4px 15px rgba(0,0,0,0.15);
+      transition: 0.25s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0px 6px 22px rgba(0,0,0,0.25);
+    }
+
+    .book-card img {
+      width: 100%;
+      height: 300px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .book-card h4 {
+      margin-top: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #007bff;
+    }
+
+    .book-card p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #444;
+    }
+
+    .add-btn {
+      margin-top: 10px;
+      background: #ff4757;
+      color: white;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      background: #d63031;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>📚 BookHive Library</h1>
+
+  <div class="container">
+
+    <div class="nav-buttons">
+      <button onclick="showOnline()">🌐 Online Books</button>
+      <button onclick="showFavourites()">❤️ Favourites</button>
+    </div>
+
+    <!-- GOOGLE BOOKS SECTION -->
+    <div id="googleSection">
+      <h2>🌍 Online Books (Comic, Story, Horror, Drama)</h2>
+      <button onclick="loadGoogleBooks()">🔄 Load Books</button>
+      <div id="googleBooks" class="book-grid"></div>
+    </div>
+
+    <!-- FAVOURITES SECTION -->
+    <div id="favouritesSection" style="display:none;">
+      <h2>❤️ Your Favourite Books</h2>
+      <button onclick="loadFavourites()">🔄 Refresh Favourites</button>
+      <div id="favBooks" class="book-grid"></div>
+    </div>
+
+  </div>
+
+  <script>
+  const API_FAV = "http://localhost:8015/api/favourites";
+
+    // GENRES TO FETCH
+    const googleGenres = ["comic", "story", "horror", "drama"];
+
+    function showOnline() {
+      document.getElementById("googleSection").style.display = "block";
+      document.getElementById("favouritesSection").style.display = "none";
+    }
+
+    function showFavourites() {
+      document.getElementById("googleSection").style.display = "none";
+      document.getElementById("favouritesSection").style.display = "block";
+      loadFavourites();
+    }
+
+    // LOAD BOOKS FROM GOOGLE API
+    async function loadGoogleBooks() {
+      const container = document.getElementById("googleBooks");
+      container.innerHTML = "<h3>Loading books...</h3>";
+
+      let allBooks = [];
+
+      try {
+        for (let genre of googleGenres) {
+          const url = `https://www.googleapis.com/books/v1/volumes?q=${genre}+books&maxResults=10`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (!data.items) continue;
+
+          data.items.forEach(item => {
+            const info = item.volumeInfo;
+
+            allBooks.push({
+              title: info.title || "No Title",
+              authors: info.authors ? info.authors.join(", ") : "Unknown Author",
+              category: genre.toUpperCase(),
+              thumbnail: info.imageLinks?.thumbnail || "https://via.placeholder.com/200x300?text=No+Image"
+            });
+          });
+        }
+
+        container.innerHTML = "";
+
+        allBooks.forEach(b => {
+          container.innerHTML += `
+            <div class="book-card">
+              <img src="${b.thumbnail}" alt="${b.title}">
+              <h4>${b.title}</h4>
+              <p>${b.authors}</p>
+              <p><b>${b.category}</b></p>
+
+              <button class="add-btn"
+                onclick='addToFavourites("${b.title}", "${b.authors}", "${b.category}", "${b.thumbnail}")'>
+                ❤️ Add to Favourites
+              </button>
+            </div>`;
+        });
+
+      } catch (err) {
+        console.error("Error fetching Google Books:", err);
+        container.innerHTML = "<h3>Error loading books.</h3>";
+      }
+    }
+
+    // ADD BOOK TO FAVOURITES
+    async function addToFavourites(title, author, category, thumbnail) {
+      const fav = { title, author, category, thumbnail };
+
+      await fetch(API_FAV, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fav)
+      });
+
+      alert(`❤️ "${title}" added to favourites!`);
+    }
+
+    // LOAD FAVOURITE BOOKS FROM BACKEND
+    async function loadFavourites() {
+      const container = document.getElementById("favBooks");
+      container.innerHTML = "<h3>Loading favourites...</h3>";
+
+      const res = await fetch(API_FAV);
+      const favs = await res.json();
+
+      container.innerHTML = "";
+
+      if (favs.length === 0) {
+        container.innerHTML = "<h3>No favourites added yet.</h3>";
+        return;
+      }
+
+      favs.forEach(f => {
+        container.innerHTML += `
+          <div class="book-card">
+            <img src="${f.thumbnail}" alt="${f.title}">
+            <h4>${f.title}</h4>
+            <p>${f.author}</p>
+            <p><b>${f.category}</b></p>
+
+            <button class="add-btn" style="background:#d63031"
+              onclick="deleteFavourite(${f.id})">
+              🗑 Remove
+            </button>
+          </div>`;
+      });
+    }
+
+    // DELETE FAVOURITE BOOK
+    async function deleteFavourite(id) {
+      await fetch(`${API_FAV}/${id}`, { method: "DELETE" });
+      alert("❌ Removed from favourites");
+      loadFavourites();
+    }
+
+    // AUTO LOAD BOOKS ON START
+    window.onload = loadGoogleBooks;
+  </script>
+
+</body>
+</html>

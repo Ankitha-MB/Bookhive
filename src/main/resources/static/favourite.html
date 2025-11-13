@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BookHive ❤️ Favourites</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f9fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      background-color: #007bff;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .navbar {
+      background: #343a40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+    }
+
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 12px;
+    }
+
+    .navbar a:hover {
+      background: #007bff;
+      border-radius: 5px;
+    }
+
+    .container {
+      width: 90%;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .book-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .book-card {
+      width: 170px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      transition: transform 0.2s;
+    }
+
+    .book-card:hover {
+      transform: scale(1.05);
+    }
+
+    .book-card img {
+      width: 100%;
+      height: 220px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
+
+    .book-card h4 {
+      margin: 10px 0 5px;
+      font-size: 15px;
+      color: #007bff;
+    }
+
+    .book-card p {
+      margin: 0;
+      font-size: 13px;
+      color: #333;
+    }
+
+    .btn-delete {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background: #b02a37;
+    }
+
+    .empty {
+      text-align: center;
+      color: gray;
+      margin-top: 40px;
+      font-size: 18px;
+    }
+
+    .refresh-btn {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: block;
+      margin: 10px auto;
+    }
+
+    .refresh-btn:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>❤️ My Favourite Books - BookHive</h1>
+
+  <div class="navbar">
+    <div>
+      <a href="home.html">🏠 Home</a>
+      <a href="favourite.html" style="background:#007bff;border-radius:5px;">❤️ Favourites</a>
+    </div>
+    <div>
+      <a href="login.html">🚪 Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <button class="refresh-btn" onclick="loadFavourites()">🔄 Refresh Favourites</button>
+
+    <div id="favBooks" class="book-grid"></div>
+    <div id="emptyMessage" class="empty" style="display:none;">No favourite books yet 😔</div>
+  </div>
+
+  <script>
+    // ✅ Connect to Spring Boot backend (port 8080)
+	const API_FAV = "http://localhost:8015/api/favourites";
+
+    // ✅ Load all favourites
+    async function loadFavourites() {
+      const container = document.getElementById("favBooks");
+      const empty = document.getElementById("emptyMessage");
+
+      container.innerHTML = "";
+      empty.style.display = "none";
+
+      try {
+        const res = await fetch(API_FAV);
+        const favs = await res.json();
+
+        if (!favs || favs.length === 0) {
+          empty.style.display = "block";
+          return;
+        }
+
+        favs.forEach(f => {
+          container.innerHTML += `
+            <div class="book-card">
+              <img src="${f.thumbnail || 'https://via.placeholder.com/150'}" alt="${f.title}">
+              <h4>${f.title}</h4>
+              <p>${f.author}</p>
+              <p><b>${f.category}</b></p>
+              <button class="btn-delete" onclick="deleteFavourite(${f.id})">🗑 Remove</button>
+            </div>`;
+        });
+
+      } catch (err) {
+        console.error("Error loading favourites:", err);
+        container.innerHTML = `<p style="color:red;text-align:center;">⚠️ Failed to load favourites. Check backend connection.</p>`;
+      }
+    }
+
+    // ✅ Delete a favourite book
+    async function deleteFavourite(id) {
+      if (!confirm("Are you sure you want to remove this book from favourites?")) return;
+
+      try {
+        await fetch(`${API_FAV}/${id}`, { method: "DELETE" });
+        alert("❌ Removed from favourites!");
+        loadFavourites();
+      } catch (err) {
+        alert("⚠️ Failed to delete favourite.");
+      }
+    }
+
+    // ✅ Auto-load favourites on page load
+    window.onload = loadFavourites;
+  </script>
+</body>
+</html>
